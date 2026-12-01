@@ -11,32 +11,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('assembles the logo before opening the notes page', (
-    tester,
-  ) async {
+  testWidgets('opens the notes page without a splash screen', (tester) async {
     await tester.pumpWidget(const EduNoteApp());
-
-    expect(find.byKey(const Key('splash-screen')), findsOneWidget);
-    expect(
-      tester
-          .widget<Opacity>(find.byKey(const Key('splash-fragment-0')))
-          .opacity,
-      0,
-    );
-
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1000));
-    expect(find.byKey(const Key('splash-screen')), findsOneWidget);
-    expect(
-      tester
-          .widget<Opacity>(find.byKey(const Key('splash-fragment-0')))
-          .opacity,
-      greaterThan(0),
-    );
-
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-
-    expect(find.byKey(const Key('splash-screen')), findsNothing);
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('app-logo')), findsOneWidget);
   });
 
@@ -129,5 +106,42 @@ void main() {
     await tester.tap(find.text('All notes'));
     await tester.pumpAndSettle();
     expect(find.text('Cell notes'), findsOneWidget);
+  });
+
+  testWidgets('deletes a subject and its notes', (tester) async {
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(
+      'edunote_data',
+      jsonEncode({
+        'subjects': ['Physics'],
+        'notes': [
+          {
+            'id': 'physics-note',
+            'title': 'Physics note',
+            'body': 'Motion and forces',
+            'subject': 'Physics',
+            'updatedAt': DateTime(2026, 1, 1).toIso8601String(),
+          },
+        ],
+      }),
+    );
+
+    await tester.pumpWidget(const EduNoteApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('delete-subject-Physics')));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete subject?'), findsOneWidget);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Physics'), findsNothing);
+    expect(find.text('Physics note'), findsNothing);
   });
 }
