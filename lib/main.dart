@@ -7,11 +7,12 @@ void main() {
   runApp(const EduNoteApp());
 }
 
-const _ink = Color(0xFF243A32);
-const _mutedInk = Color(0xFF78837D);
-const _paper = Color(0xFFFAFAF7);
-const _green = Color(0xFF3E6B57);
-const _line = Color(0xFFE9EDE8);
+const _ink = Color(0xFFEAF1ED);
+const _mutedInk = Color(0xFFAAB7B0);
+const _paper = Color(0xFF111714);
+const _surface = Color(0xFF1A231F);
+const _green = Color(0xFF77A68B);
+const _line = Color(0xFF2E3B35);
 const _logoAsset =
     'logo/notes-icon-in-trendy-flat-style-isolated-on-white-background-notes-silhouette-symbol-for-your-website-design-logo-app-ui-illustration-eps10-free-vector.jpg';
 const _legacyDefaultSubjects = {
@@ -22,11 +23,11 @@ const _legacyDefaultSubjects = {
   'Other',
 };
 const _subjectColors = [
-  Color(0xFFE9F0E6),
-  Color(0xFFF4EBDD),
-  Color(0xFFE9EAF4),
-  Color(0xFFF3E8E7),
-  Color(0xFFE8F0F0),
+  Color(0xFF34483E),
+  Color(0xFF4A4032),
+  Color(0xFF41445A),
+  Color(0xFF513D3C),
+  Color(0xFF36504F),
 ];
 
 class EduNoteApp extends StatelessWidget {
@@ -37,10 +38,27 @@ class EduNoteApp extends StatelessWidget {
     return MaterialApp(
       title: 'EduNote',
       debugShowCheckedModeBanner: false,
+      themeMode: ThemeMode.dark,
       theme: ThemeData(
         useMaterial3: true,
+        brightness: Brightness.dark,
         scaffoldBackgroundColor: _paper,
-        colorScheme: ColorScheme.fromSeed(seedColor: _green, surface: _paper),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: _green,
+          brightness: Brightness.dark,
+          surface: _paper,
+        ),
+        iconTheme: const IconThemeData(color: _mutedInk),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: _paper,
+          foregroundColor: _ink,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: IconThemeData(color: _ink),
+        ),
+        dialogTheme: const DialogThemeData(
+          backgroundColor: _surface,
+          surfaceTintColor: Colors.transparent,
+        ),
         textTheme: const TextTheme(
           headlineMedium: TextStyle(
             color: _ink,
@@ -59,7 +77,7 @@ class EduNoteApp extends StatelessWidget {
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: Colors.white,
+          fillColor: _surface,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 15,
@@ -78,160 +96,7 @@ class EduNoteApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const _AssemblySplash(),
-    );
-  }
-}
-
-class _AssemblySplash extends StatefulWidget {
-  const _AssemblySplash();
-
-  @override
-  State<_AssemblySplash> createState() => _AssemblySplashState();
-}
-
-class _AssemblySplashState extends State<_AssemblySplash>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2700),
-    );
-    _assembleLogo();
-  }
-
-  Future<void> _assembleLogo() async {
-    await _controller.forward();
-    if (!mounted) return;
-    await Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) => const NotesHomePage(),
-        transitionDuration: const Duration(milliseconds: 350),
-        transitionsBuilder: (_, animation, _, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Widget _logoSlice({
-    required int index,
-    required double top,
-    required double size,
-    required Offset startingOffset,
-  }) {
-    final start = index * 0.13;
-    final progress = Interval(
-      start,
-      0.64 + start,
-      curve: Curves.easeOutBack,
-    ).transform(_controller.value);
-
-    return Positioned(
-      top: top + startingOffset.dy * (1 - progress),
-      left: startingOffset.dx * (1 - progress),
-      width: size,
-      height: size / 3,
-      child: ClipRect(
-        child: Stack(
-          children: [
-            Positioned(
-              top: -top,
-              left: 0,
-              width: size,
-              height: size,
-              child: Opacity(
-                key: Key('splash-fragment-$index'),
-                opacity: progress.clamp(0, 1),
-                child: Image.asset(
-                  _logoAsset,
-                  width: size,
-                  height: size,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const logoSize = 216.0;
-    const sliceHeight = logoSize / 3;
-    return Scaffold(
-      key: const Key('splash-screen'),
-      backgroundColor: _paper,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) => SizedBox(
-                width: logoSize,
-                height: logoSize,
-                child: Stack(
-                  clipBehavior: Clip.hardEdge,
-                  children: [
-                    Positioned.fill(
-                      child: Opacity(
-                        opacity: 0.08,
-                        child: Image.asset(_logoAsset, fit: BoxFit.cover),
-                      ),
-                    ),
-                    _logoSlice(
-                      index: 0,
-                      top: 0,
-                      size: logoSize,
-                      startingOffset: const Offset(-150, -24),
-                    ),
-                    _logoSlice(
-                      index: 1,
-                      top: sliceHeight,
-                      size: logoSize,
-                      startingOffset: const Offset(150, 0),
-                    ),
-                    _logoSlice(
-                      index: 2,
-                      top: sliceHeight * 2,
-                      size: logoSize,
-                      startingOffset: const Offset(-120, 24),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            FadeTransition(
-              opacity: CurvedAnimation(
-                parent: _controller,
-                curve: const Interval(0.58, 0.9, curve: Curves.easeIn),
-              ),
-              child: const Text(
-                'EDUNOTE',
-                style: TextStyle(
-                  color: _ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2.2,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      home: const NotesHomePage(),
     );
   }
 }
@@ -283,7 +148,6 @@ class _NotesHomePageState extends State<NotesHomePage> {
   String _selectedSubject = 'All notes';
   String _searchQuery = '';
   bool _searchOpen = false;
-  bool _loading = true;
   Object? _loadError;
 
   @override
@@ -294,7 +158,6 @@ class _NotesHomePageState extends State<NotesHomePage> {
 
   Future<void> _loadNotes() async {
     setState(() {
-      _loading = true;
       _loadError = null;
     });
     try {
@@ -318,8 +181,6 @@ class _NotesHomePageState extends State<NotesHomePage> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loadError = error);
-    } finally {
-      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -398,6 +259,44 @@ class _NotesHomePageState extends State<NotesHomePage> {
     }
   }
 
+  Future<void> _deleteSubject(String subject) async {
+    final noteCount = _notes.where((note) => note.subject == subject).length;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete subject?'),
+        content: Text(
+          noteCount == 0
+              ? 'Delete "$subject"?'
+              : 'Delete "$subject" and $noteCount ${noteCount == 1 ? 'note' : 'notes'} in this subject?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final subjects = _subjects.where((item) => item != subject).toList();
+    final notes = _notes.where((note) => note.subject != subject).toList();
+    try {
+      await _persist(notes: notes, subjects: subjects);
+      if (_selectedSubject == subject) {
+        setState(() => _selectedSubject = 'All notes');
+      }
+    } catch (error) {
+      _showError('Could not delete the subject: $error');
+    }
+  }
+
   void _showError(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -424,7 +323,7 @@ class _NotesHomePageState extends State<NotesHomePage> {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('new-note-button'),
-        onPressed: _loading || _loadError != null ? null : () => _openEditor(),
+        onPressed: _loadError != null ? null : () => _openEditor(),
         backgroundColor: _green,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
@@ -437,9 +336,7 @@ class _NotesHomePageState extends State<NotesHomePage> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 920),
-            child: _loading
-                ? const Center(child: CircularProgressIndicator(color: _green))
-                : _loadError != null
+            child: _loadError != null
                 ? _LoadErrorView(onRetry: _loadNotes)
                 : _buildNotesPage(),
           ),
@@ -539,6 +436,7 @@ class _NotesHomePageState extends State<NotesHomePage> {
                           selected: _selectedSubject == subject,
                           onTap: () =>
                               setState(() => _selectedSubject = subject),
+                          onDelete: () => _deleteSubject(subject),
                         ),
                       ),
                     ),
@@ -559,7 +457,7 @@ class _NotesHomePageState extends State<NotesHomePage> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEEF1EC),
+                      color: _surface,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -619,29 +517,62 @@ class _SubjectChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.onDelete,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => onTap(),
-      labelStyle: TextStyle(
-        color: selected ? Colors.white : _mutedInk,
-        fontSize: 13,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+    return Container(
+      height: 40,
+      decoration: BoxDecoration(
+        color: selected ? _green : _surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: selected ? _green : _line),
       ),
-      backgroundColor: Colors.white,
-      selectedColor: _green,
-      side: BorderSide(color: selected ? _green : _line),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                14,
+                10,
+                onDelete == null ? 14 : 4,
+                10,
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected ? Colors.white : _mutedInk,
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+          if (onDelete != null)
+            IconButton(
+              key: Key('delete-subject-$label'),
+              onPressed: onDelete,
+              tooltip: 'Delete $label',
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 28, height: 40),
+              icon: Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: selected ? Colors.white : _mutedInk,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -655,7 +586,7 @@ class _NoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: _surface,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -756,7 +687,7 @@ class _EmptyNotesView extends StatelessWidget {
               width: 68,
               height: 68,
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF0E9),
+                color: _surface,
                 borderRadius: BorderRadius.circular(23),
               ),
               child: const Icon(
@@ -984,7 +915,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                         tooltip: 'Create subject',
                         onPressed: _addSubject,
                         style: IconButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: _surface,
                           foregroundColor: _green,
                           side: const BorderSide(color: _line),
                           fixedSize: const Size(54, 54),
